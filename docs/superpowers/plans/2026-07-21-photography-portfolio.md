@@ -108,12 +108,15 @@ Expected: `node --version` prints `v22.x.x`.
 
 - [ ] **Step 2: Scaffold into the existing repo directory**
 
-Run:
+`create-astro`'s "is this directory empty?" check tolerates `.git`, `.gitignore`, and a `docs/` folder, but **not** `.nvmrc` — its presence alone makes the tool decide "not empty" and scaffold into a new randomly-named subdirectory instead of `.` (verified: reproduced with a minimal repro, root-caused to `.nvmrc` specifically). Since Task 2 already created `.nvmrc`, move it aside before scaffolding and restore it after:
+
 ```bash
+mv .nvmrc /tmp/.nvmrc-holding
 npm create astro@latest . -- --template minimal --install --no-git --typescript strict --yes
+mv /tmp/.nvmrc-holding .nvmrc
 ```
-This was verified to work cleanly into a non-empty directory (with existing `.git`, `.gitignore`, `docs/`) — it copies the template, does not touch existing files it doesn't own, and runs `npm install` automatically. `--no-git` is passed because this repo already has git initialized.
-Expected: output ends with `✔  Project initialized!` and `next   Liftoff confirmed.`
+This was verified to work cleanly into a non-empty directory (with existing `.git`, `.gitignore`, `docs/`, and `.nvmrc` moved out of the way) — it copies the template, does not touch existing files it doesn't own, and runs `npm install` automatically. `--no-git` is passed because this repo already has git initialized.
+Expected: output ends with `✔  Project initialized!` and `next   Liftoff confirmed.`, and `ls` afterward shows both the scaffolded files (`package.json`, `astro.config.mjs`, `src/`, etc.) and `.nvmrc` back in place with its original content (`22`).
 
 - [ ] **Step 3: Verify the dev server**
 
