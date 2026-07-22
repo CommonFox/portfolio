@@ -1,0 +1,52 @@
+---
+interface Social {
+  label: string;
+  href: string;
+}
+
+interface Props {
+  name: string;
+  email: string;
+  socials?: Social[];
+}
+
+const { name, email, socials = [] } = Astro.props;
+---
+
+<footer class="contact-badge">
+  <span class="name">{name}</span>
+  <a href={`mailto:${email}`}>{email}</a>
+  {socials.map((social) => (
+    <a href={social.href} target="_blank" rel="noopener noreferrer">{social.label}</a>
+  ))}
+</footer>
+
+<style>
+  .contact-badge {
+    position: fixed;
+    bottom: 1rem;
+    left: 1rem;
+    display: flex;
+    gap: 1rem;
+    font-size: 0.8rem;
+    color: #a3a3a3;
+    z-index: 10;
+  }
+
+  .contact-badge a {
+    color: inherit;
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+  }
+
+  .contact-badge a:hover {
+    border-bottom-color: currentColor;
+  }
+
+  @media (max-width: 768px) {
+    .contact-badge {
+      position: static;
+      padding: 1rem;
+    }
+  }
+</style>
