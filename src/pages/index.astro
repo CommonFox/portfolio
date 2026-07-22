@@ -1,6 +1,13 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Gallery from '../components/Gallery.astro';
+import ContactBadge from '../components/ContactBadge.astro';
 ---
 <BaseLayout title="Photography Portfolio">
-  <p>Gallery coming in a later task.</p>
+  <Gallery />
+  <ContactBadge
+    name="Your Name"
+    email="you@example.com"
+    socials={[{ label: 'Instagram', href: 'https://instagram.com/yourhandle' }]}
+  />
 </BaseLayout>
