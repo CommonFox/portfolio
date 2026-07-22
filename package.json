@@ -10,12 +10,14 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "generate:placeholders": "node tools/generate-placeholders.mjs"
+    "generate:placeholders": "node tools/generate-placeholders.mjs",
+    "test": "vitest run"
   },
   "dependencies": {
     "astro": "^7.1.3"
   },
   "devDependencies": {
-    "sharp": "^0.35.3"
+    "sharp": "^0.35.3",
+    "vitest": "^4.1.10"
   }
 }
