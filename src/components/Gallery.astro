@@ -1,0 +1,138 @@
+---
+import { getImage } from 'astro:assets';
+import { photos } from '../lib/photos';
+
+const galleryData = await Promise.all(
+  photos.map(async (photo) => {
+    const thumb = await getImage({ src: photo.image, width: 300, height: 300 });
+    const large = await getImage({ src: photo.image, width: 1600 });
+    return { id: photo.id, alt: photo.alt, thumbSrc: thumb.src, largeSrc: large.src };
+  })
+);
+
+const defaultPhoto = galleryData[0];
+---
+
+<section class="gallery" id="gallery" data-photos={JSON.stringify(galleryData)}>
+  <div class="grid-pane">
+    <div class="grid" id="photo-grid">
+      {galleryData.map((photo) => (
+        <button class="thumb" type="button" data-id={photo.id} aria-label={`View ${photo.alt}`}>
+          <img src={photo.thumbSrc} alt={photo.alt} width="300" height="300" loading="lazy" />
+        </button>
+      ))}
+    </div>
+  </div>
+  <div class="preview-pane">
+    {defaultPhoto && <img id="preview-image" src={defaultPhoto.largeSrc} alt={defaultPhoto.alt} />}
+  </div>
+</section>
+
+<dialog id="lightbox" class="lightbox">
+  <button id="lightbox-close" class="lightbox-close" type="button" aria-label="Close">&times;</button>
+  <img id="lightbox-image" src="" alt="" />
+</dialog>
+
+<script src="../scripts/gallery-client.ts"></script>
+
+<style>
+  .gallery {
+    display: flex;
+    min-height: 100vh;
+  }
+
+  .grid-pane {
+    width: 42%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    box-sizing: border-box;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    max-width: 480px;
+  }
+
+  .thumb {
+    padding: 0;
+    border: none;
+    background: none;
+    cursor: pointer;
+    display: block;
+  }
+
+  .thumb img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+  }
+
+  .preview-pane {
+    width: 58%;
+    position: relative;
+    background: #111;
+  }
+
+  .preview-pane img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .lightbox {
+    border: none;
+    padding: 0;
+    max-width: 90vw;
+    max-height: 90vh;
+    background: transparent;
+  }
+
+  .lightbox::backdrop {
+    background: rgba(0, 0, 0, 0.85);
+  }
+
+  .lightbox img {
+    display: block;
+    max-width: 90vw;
+    max-height: 90vh;
+    object-fit: contain;
+  }
+
+  .lightbox-close {
+    position: fixed;
+    top: 1.5rem;
+    right: 1.5rem;
+    background: none;
+    border: none;
+    color: white;
+    font-size: 2rem;
+    cursor: pointer;
+    line-height: 1;
+  }
+
+  @media (max-width: 768px) {
+    .gallery {
+      flex-direction: column;
+    }
+
+    .preview-pane {
+      display: none;
+    }
+
+    .grid-pane {
+      width: 100%;
+      padding: 1rem;
+    }
+
+    .grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      max-width: 100%;
+    }
+  }
+</style>
